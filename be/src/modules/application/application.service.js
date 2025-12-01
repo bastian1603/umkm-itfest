@@ -1,4 +1,4 @@
-import { prisma } from "../../config/db";
+import { prisma } from "../../config/db.js";
 
 export const requester_application = async (user_id, query) => {
     return await prisma.application.findMany({
@@ -20,7 +20,9 @@ export const reqeuested_application = async (id) => {
 };
 
 export const create = async (data) => {
-    return await prisma.application.create({data})
+    return await prisma.application.create({
+        data: data
+    });
 }
 
 export const index = async () => {
@@ -29,7 +31,9 @@ export const index = async () => {
 
 export const show = async (id) => {
     return await prisma.application.findUnique({
-        where: {id: id}
+        where: {
+            id: id
+        }
     })
 }
 
@@ -46,6 +50,18 @@ export const destroy = async (id) => {
     return await prisma.application.destroy({
         where: {
             id:id
+        }
+    });
+}
+
+export const set_read = async (id, user_id) => {
+    return await prisma.application.update({
+        where: {
+            id: id,
+            requested_id: user_id
+        },
+        data: {
+            is_readed: true
         }
     });
 }

@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import InputField from "../../components/forms/InputField";
 import SelectField from "../../components/forms/selectField";
 import TextAreaField from "../../components/forms/TextAreaField";
@@ -9,55 +10,56 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 // ==================== MAIN COMPONENT ====================
 export default function AddProductForm() {
+  const [category_list, set_category_list] = useState([]);
+  async function get_categories () {
+    const categories = await axios.get('http://localhost:5000/api/category');
+    set_category_list(categories.data.result)
+  }
+
+  const [uom_list, set_uom_list] = useState([]);
+  async function get_uoms () {
+    const uoms = await axios.get('http://localhost:5000/api/uom');
+    set_uom_list(uoms.data.result)
+  }
+  
+  useEffect(() => {
+    get_uoms();
+    get_categories();
+  }, []);
+
+
+  async function create_product() {
+    const product = await axios.post('http://localhost:5000/api/product', formData);
+    console.log(product)
+    console.log(product.data)
+  }
+
   const [formData, setFormData] = useState({
-    productName: '',
-    category: '',
-    description: '',
+    name: '',
+    detail: '',
+    category: -1,
     price: '',
-    stock: '',
-    unit: '',
-    sku: '',
-    weight: '',
-    dimensions: {
-      length: '',
-      width: '',
-      height: ''
-    }
+    uom: '',
+    // unit: '',
+    // stock: '',
+    // sku: '',
+    // weight: '',
+    // dimensions: {
+    //   length: '',
+    //   width: '',
+    //   height: ''
+    // }
   });
 
   const [images, setImages] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const categories = [
-    'Personal Care',
-    'Food & Beverage',
-    'Home Goods',
-    'Fashion & Accessories',
-    'Handicrafts',
-    'Health & Wellness',
-    'Others'
-  ];
 
   const units = ['pcs', 'kg', 'gram', 'liter', 'ml', 'box', 'pack'];
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     
-    if (name.startsWith('dimensions.')) {
-      const dimensionKey = name.split('.')[1];
-      setFormData(prev => ({
-        ...prev,
-        dimensions: {
-          ...prev.dimensions,
-          [dimensionKey]: value
-        }
-      }));
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }));
-    }
+    setFormData((prev) => ({...prev, [name]: value}));
   };
 
   const handleImageUpload = (e) => {
@@ -77,8 +79,8 @@ export default function AddProductForm() {
   const handleSubmit = async () => {
     setIsSubmitting(true);
 
-    if (!formData.productName || !formData.category || !formData.description || 
-        !formData.price || !formData.stock || !formData.unit) {
+    if (!formData.name || !formData.category || !formData.detail || 
+        !formData.price || !formData.uom) {
       alert('Please fill in all required fields');
       setIsSubmitting(false);
       return;
@@ -86,13 +88,7 @@ export default function AddProductForm() {
 
     const submitData = new FormData();
     
-    Object.keys(formData).forEach(key => {
-      if (key === 'dimensions') {
-        submitData.append('dimensions', JSON.stringify(formData.dimensions));
-      } else {
-        submitData.append(key, formData[key]);
-      }
-    });
+
 
     images.forEach((img, index) => {
       submitData.append(`images[${index}]`, img.file);
@@ -150,40 +146,68 @@ export default function AddProductForm() {
               <div className="space-y-4">
                 <InputField
                   label="Product Name"
-                  name="productName"
-                  value={formData.productName}
+                  name="name"
+                  value={formData.name}
                   onChange={handleInputChange}
                   placeholder="e.g., Handmade Soap"
                   required
                 />
 
-                <SelectField
+                {
+                  category_list.length === 0 ? '' :                 
+                  <SelectField
                   label="Category"
                   name="category"
                   value={formData.category}
                   onChange={handleInputChange}
-                  options={categories}
+                  options={category_list}
                   placeholder="Select a category"
                   required
                 />
+                }
+
+                <InputField
+                  label="Price"
+                  name="price"
+                  value={formData.price}
+                  onChange={handleInputChange}
+                  placeholder={"price"}
+                  required
+                  type="number"
+                />
+                
+                {
+                  uom_list.length === 0 ? '' :                 
+                  <SelectField
+                  label="UOM (Unit Of Measurement)"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleInputChange}
+                  options={uom_list}
+                  placeholder="Select a UOM"
+                  required
+                />
+                }
 
                 <TextAreaField
-                  label="Description"
-                  name="description"
-                  value={formData.description}
+                  label="Detail"
+                  name="detail"
+                  value={formData.detail}
                   onChange={handleInputChange}
                   placeholder="Describe your product in detail..."
                   required
                 />
 
-                <InputField
+                {/* <InputField
                   label="SKU (Stock Keeping Unit)"
                   name="sku"
                   value={formData.sku}
                   onChange={handleInputChange}
                   placeholder="e.g., SOAP-001"
-                />
+                /> */}
               </div>
+
+              <button type="button" onClick={create_product}>Create product</button>
             </SectionCard>
 
             {/* Pricing and Inventory */}
@@ -236,44 +260,6 @@ export default function AddProductForm() {
                   value={formData.weight}
                   onChange={handleInputChange}
                   min="0"
-                  placeholder="0"
-                />
-              </div>
-            </SectionCard>
-
-            {/* Dimensions */}
-            <SectionCard title="Dimensions (Optional)">
-              <div className="grid grid-cols-3 gap-4">
-                <InputField
-                  label="Length (cm)"
-                  name="dimensions.length"
-                  type="number"
-                  value={formData.dimensions.length}
-                  onChange={handleInputChange}
-                  min="0"
-                  step="0.1"
-                  placeholder="0"
-                />
-
-                <InputField
-                  label="Width (cm)"
-                  name="dimensions.width"
-                  type="number"
-                  value={formData.dimensions.width}
-                  onChange={handleInputChange}
-                  min="0"
-                  step="0.1"
-                  placeholder="0"
-                />
-
-                <InputField
-                  label="Height (cm)"
-                  name="dimensions.height"
-                  type="number"
-                  value={formData.dimensions.height}
-                  onChange={handleInputChange}
-                  min="0"
-                  step="0.1"
                   placeholder="0"
                 />
               </div>

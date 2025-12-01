@@ -14,7 +14,7 @@ const SelectField = ({ label, name, value, onChange, options, placeholder = 'Sel
       >
         <option value="">{placeholder}</option>
         {options.map(option => (
-          <option key={option} value={option}>{option}</option>
+          <option key={option.id} value={option.id}>{option.name}</option>
         ))}
       </select>
     </div>

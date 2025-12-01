@@ -11,7 +11,7 @@ generator client {
 
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE")
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -119,9 +119,9 @@ model Product_pic {
 model Application {
   id         Int      @id @default(autoincrement())
   note       String
-  reply      String //nanti reply dijadikan nullable
-  timestamps DateTime
-  status     Int      @db.TinyInt
+  reply      String?
+  timestamps DateTime @default(now())
+  status     Int      @db.TinyInt @default(0)
   is_readed  Boolean  @default(false)
 
   requester_id Int

@@ -1,8 +1,36 @@
-import React from 'react';
+"use client";
+
+import React, { useEffect, useState } from 'react';
 import Link from "next/link";
 import Navbar from '../components/Navbar';
+import { register } from 'module';
+import axios from 'axios';
 
 export default function SignupPage() {
+  const [register_data, set_register_data] = useState({
+    username: '',
+    password: '',
+    password_confirm: '',
+    email: '',
+    is_producer: 'Producer'
+  });
+
+  const change_register_data = (e) => {
+    const {name, value} = e.target;
+    console.log('changing')
+    set_register_data(prev => ({...prev, [name]: value}));
+  }
+
+  useEffect(() => {
+    console.log(register_data);
+  }, [register_data]);
+
+  const create_user = async () => {
+    const response = await axios.post('http://localhost:5000/api/users', register_data);
+
+    console.log(response);
+  };
+
   return (
     <>
     <div className='min-h-screen bg-white'>
@@ -25,16 +53,18 @@ export default function SignupPage() {
                 {/* Nama Field */}
                 <div>
                   <label 
-                    htmlFor="name" 
+                    htmlFor="username" 
                     className="block text-sm font-medium text-gray-700 mb-1"
                   >
                     Nama
                   </label>
                   <input
                     type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Masukkan nama Anda"
+                    id="username"
+                    name="username"
+                    placeholder="Masukkan username Anda"
+                    value={register_data.username}
+                    onChange={change_register_data}
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition"
                   />
                 </div>
@@ -52,6 +82,8 @@ export default function SignupPage() {
                     id="email"
                     name="email"
                     placeholder="Masukkan email Anda"
+                    value={register_data.email}
+                    onChange={change_register_data}
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition"
                   />
                 </div>
@@ -69,6 +101,8 @@ export default function SignupPage() {
                     id="password"
                     name="password"
                     placeholder="Masukkan password Anda"
+                    value={register_data.password}
+                    onChange={change_register_data}
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition"
                   />
                 </div>
@@ -76,16 +110,18 @@ export default function SignupPage() {
                 {/* Konfirmasi Password Field */}
                 <div>
                   <label 
-                    htmlFor="confirmPassword" 
+                    htmlFor="password_confirm" 
                     className="block text-sm font-medium text-gray-700 mb-1"
                     >
                     Konfirmasi Password
                   </label>
                   <input
                     type="password"
-                    id="confirmPassword"
-                    name="confirmPassword"
+                    id="password_confirm"
+                    name="password_confirm"
                     placeholder="Konfirmasi password Anda"
+                    value={register_data.password_confirm}
+                    onChange={change_register_data}
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition"
                   />
                 </div>
@@ -93,22 +129,24 @@ export default function SignupPage() {
                 {/* Peran Dropdown */}
                 <div>
                   <label 
-                    htmlFor="role" 
+                    htmlFor="is_producer" 
                     className="block text-sm font-medium text-gray-700 mb-1"
                   >
                     Peran
                   </label>
                   <select
-                    id="role"
-                    name="role"
+                    id="is_producer"
+                    name="is_producer"
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-md text-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition appearance-none cursor-pointer"
-                    defaultValue=""
-                    >
-                    <option value="" disabled>
+                    onChange={change_register_data}
+                    value={register_data.is_producer}
+                    defaultValue={'Producer'}
+>
+                    <option value="1" disabled>
                       Pilih peran Anda
                     </option>
-                    <option value="produsen">Produsen</option>
-                    <option value="distributor">Distributor</option>
+                    <option value={'Producer'}>Produsen</option>
+                    <option value={'Distributor'}>Distributor</option>
                   </select>
                 </div>
 
@@ -136,8 +174,9 @@ export default function SignupPage() {
 
                 {/* Submit Button */}
                 <button
-                  type="submit"
+                  type="button"
                   className="w-full bg-teal-600 hover:bg-teal-700  text-white font-medium py-3 rounded-md transition duration-200 shadow-sm hover:shadow-md"
+                  onClick={create_user}
                 >
                   Daftar
                 </button>

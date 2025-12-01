@@ -56,15 +56,15 @@ export const create = async (req, res) => {
             website: body.website || null,
             address: body.address || null,
             profile_pic: body.profile_pic || null, 
-            detail: body. detail || null,
-            is_producer: body.is_producer
+            detail: body.detail || null,
+            is_producer: body.is_producer === 'Producer' ? true : false
         }
 
         const user = await user_service.regist(datas);
         let a = [
             user
         ]
-        if(user.is_producer) {
+        if(user.is_producer === 1) {
             // role producer
             const role_datas = {
                 user_id: user.id,

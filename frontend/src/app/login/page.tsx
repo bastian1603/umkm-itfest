@@ -2,18 +2,40 @@
 
 import React, { useState } from 'react';
 import Navbar from '../components/Navbar';
+import axios from 'axios';
+import { useSearchParams, useRouter } from 'next/navigation';
+// import { useRouter } from 'next/router';
 
 // Login Page Component
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Handle login logic here
-    console.log('Login attempt with:', { email, password });
-  };
+  const router = useRouter();
+  const [login_form, set_login_form] = useState({
+    email: '',
+    password: ''
+  });
 
+  const change_login_form = (e) => {
+    const {name, value} = e.target;
+    set_login_form((prev) => ({
+      ...prev, [name]: value
+    }));
+  }
+
+  const login = async () => {
+    try {
+      const response = await axios.post('http://localhost:5000/api/auth', login_form, {withCredentials: true});
+      console.log(response);
+
+      // router.push()
+    }catch(e){
+      console.log(e);
+    }
+    
+  }
+
+  const search_params = useSearchParams();
+  console.log(search_params.get('from'));
   return (
     <div className="min-h-screen bg-white">
       {/* Navbar */}
@@ -26,7 +48,7 @@ export default function LoginPage() {
             {/* Header */}
             <div className="mb-8">
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center">
-                Masuk ke Akun Anda
+                {search_params.get('from') === 'protected' ? 'Login terlebih dahulu' : 'Masuk ke Akun Anda'}
               </h1>
             </div>
 
@@ -44,8 +66,8 @@ export default function LoginPage() {
                   type="email"
                   id="email"
                   name="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={login_form.email}
+                  onChange={(e) => change_login_form(e)}
                   placeholder="Masukkan alamat email Anda"
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition"
                   required
@@ -64,8 +86,8 @@ export default function LoginPage() {
                   type="password"
                   id="password"
                   name="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={login_form.password}
+                  onChange={(e) => change_login_form(e)}
                   placeholder="Masukkan kata sandi Anda"
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition"
                   required
@@ -74,7 +96,7 @@ export default function LoginPage() {
 
               {/* Submit Button */}
               <button
-                onClick={handleSubmit}
+                onClick={login}
                 className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-3 rounded-md transition duration-200 shadow-sm hover:shadow-md"
               >
                 Masuk

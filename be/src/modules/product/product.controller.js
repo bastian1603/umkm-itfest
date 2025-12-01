@@ -33,7 +33,7 @@ export const create = async (req, res) => {
         const data = req.body;
 
         const user_id = req.user.id;
-        data.producer_id = parseInt(user_id);
+        data.producer_id = user_id;
         console.log(user_id);
 
         const result = await product_service.create(data);

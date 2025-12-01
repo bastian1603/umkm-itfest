@@ -17,10 +17,10 @@ const Navbar = () => {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            <a href="" className="text-gray-700 hover:text-teal-600 transition">Beranda</a>
-            <a href="" className="text-gray-700 hover:text-teal-600 transition">Produk</a>
-            <a href="#" className="text-gray-700 hover:text-teal-600 transition">Distributor</a>
-            <a href="#" className="text-gray-700 hover:text-teal-600 transition">Tentang Kami</a>
+            <Link href="/" className="text-gray-700 hover:text-teal-600 transition">Beranda</Link>
+            <Link href="/product" className="text-gray-700 hover:text-teal-600 transition">Produk</Link>
+            <Link href="#" className="text-gray-700 hover:text-teal-600 transition">Distributor</Link>
+            <Link href="#" className="text-gray-700 hover:text-teal-600 transition">Tentang Kami</Link>
           </div>
 
           {/* Desktop Auth Buttons */}
